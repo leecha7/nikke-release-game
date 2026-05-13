@@ -561,6 +561,19 @@ export default function Home() {
   const [isGameOver, setIsGameOver] = useState(false);
   const [isPerfectClear, setIsPerfectClear] = useState(false);
 
+  const [startTime, setStartTime] = useState(Date.now());
+  const [elapsedTime, setElapsedTime] = useState(0);
+
+  useEffect(() => {
+    if (isGameOver || isPerfectClear) return;
+
+    const timer = setInterval(() => {
+      setElapsedTime(Math.floor((Date.now() - startTime) / 1000));
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [startTime, isGameOver, isPerfectClear]);
+
   function restartGame() {
     const newGame = createInitialGame();
 
@@ -571,6 +584,8 @@ export default function Home() {
     setMessage("더 과거일까? 더 미래일까?");
     setIsGameOver(false);
     setIsPerfectClear(false);
+    setStartTime(Date.now());
+    setElapsedTime(0);
   }
 
   function handleGuess(choice: "past" | "future") {
@@ -586,7 +601,7 @@ export default function Home() {
       (choice === "past" ? rightDate < leftDate : rightDate > leftDate);
 
     if (!correct) {
-      setMessage(`오답! 최종 점수: ${score}`);
+      setMessage(`오답! 최종 점수: ${score}점 / 플레이 시간: ${elapsedTime}초`);
       setIsGameOver(true);
       return;
     }
@@ -598,7 +613,7 @@ export default function Home() {
     setLeft(newLeft);
 
     if (remainingCharacters.length === 0) {
-      setMessage("🎉 축하드립니다! 만점입니다!");
+      setMessage(`🎉 축하드립니다! 만점입니다! ${elapsedTime}초 만에 클리어!`);
       setIsPerfectClear(true);
       return;
     }
@@ -625,9 +640,15 @@ export default function Home() {
 
       <p className="text-xl mb-2">{message}</p>
 
-      <p className="mb-8 text-lg">
-        현재 점수: {score} / {characters.length - 1}
-      </p>
+      <div className="mb-8 text-lg text-center">
+        <p>
+          현재 점수: {score} / {characters.length - 1}
+        </p>
+
+        <p className="mt-2 text-2xl font-bold text-blue-600">
+          플레이 시간: {elapsedTime}초
+        </p>
+      </div>
 
       <div className="flex gap-8 mb-8">
         <div className="bg-white p-6 rounded-3xl shadow-xl w-[400px] text-center">
